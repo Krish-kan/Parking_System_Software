@@ -3,6 +3,7 @@ services:
     name: smart-parking-system
     runtime: node
     plan: free
+    region: singapore
     rootDir: smart-parking-system
     buildCommand: npm install
     startCommand: npm start
