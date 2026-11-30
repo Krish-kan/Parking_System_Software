@@ -1,0 +1,29 @@
+{
+  "name": "smart-parking-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Parking Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "db:init": "node backend/scripts/init-db.js",
+    "check": "node --check backend/server.js && node --check backend/db.js && node --check backend/routes/auth.js && node --check backend/routes/lots.js && node --check backend/routes/reservations.js && node --check backend/routes/payments.js && node --check backend/routes/qr.js",
+    "test": "node --test backend/test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "moment": "^2.30.1",
+    "pdfkit": "^0.16.0",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "razorpay": "^2.9.5",
+    "socket.io": "^4.8.1"
+  }
+}

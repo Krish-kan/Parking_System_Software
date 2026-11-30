@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: smart-parking-system
+    runtime: node
+    plan: free
+    rootDir: smart-parking-system
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-parking-db
+          property: connectionString
+databases:
+  - name: smart-parking-db
+    plan: free
+    databaseName: smart_parking
+    user: smart_parking_user
+    region: singapore

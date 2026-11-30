@@ -1,44 +1,25 @@
-
 <!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard - Smart Parking</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-</head>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Smart Parking</title><link rel="stylesheet" href="../assets/styles.css"></head>
 <body>
-  <header>
-    <h1>Dashboard</h1>
-    <nav><a href="./search.html">Find Parking</a> · <a href="./admin.html">Admin</a> · <a href="#" id="logout">Logout</a></nav>
-  </header>
-
-  <main>
-    <section class="card">
-      <h2>My Reservations</h2>
-      <table id="reservations"><thead><tr><th>ID</th><th>Lot</th><th>Space</th><th>Start</th><th>End</th><th>Status</th><th>QR</th></tr></thead><tbody></tbody></table>
-    </section>
-  </main>
-
-  <script>
-    const API = 'http://localhost:3000';
-    const token = localStorage.getItem('token');
-    if (!token) location.href = '../index.html';
-
-    document.getElementById('logout').onclick = () => { localStorage.removeItem('token'); location.href = '../index.html'; };
-
-    async function loadReservations() {
-      const res = await fetch(API+'/api/reservations', { headers: { 'Authorization': 'Bearer ' + token } });
-      const data = await res.json();
-      const tbody = document.querySelector('#reservations tbody');
-      tbody.innerHTML = '';
-      data.forEach(r => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = '<td>'+r.reservation_id+'</td><td>'+r.lot_id+'</td><td>'+r.space_id+'</td><td>'+r.start_time+'</td><td>'+r.end_time+'</td><td>'+r.status+'</td><td>'+(r.qr_code?('<img class="qr" src="'+r.qr_code+'"/>'):'-')+'</td>';
-        tbody.appendChild(tr);
-      });
-    }
-    loadReservations();
-  </script>
-</body>
-</html>
+<header><h1>Dashboard</h1><nav><a href="./search.html">Find Parking</a> · <a href="./admin.html">Management</a> · <a href="#" id="logout">Logout</a></nav></header>
+<main><section class="card"><h2>My Reservations</h2><table id="reservations"><thead><tr><th>ID</th><th>Lot</th><th>Space</th><th>Start</th><th>End</th><th>Amount</th><th>Status</th><th>QR / Receipt</th></tr></thead><tbody></tbody></table></section></main>
+<script>
+const token=localStorage.getItem('token'); if(!token) location.href='../index.html';
+logout.onclick=()=>{localStorage.removeItem('token');location.href='../index.html';};
+async function load(){
+ const r=await fetch('/api/reservations',{headers:{Authorization:'Bearer '+token}});
+ const data=await r.json(); const tbody=document.querySelector('#reservations tbody'); tbody.textContent='';
+ if(!r.ok){tbody.textContent=data.error||'Unable to load';return;}
+ data.forEach(x=>{
+  const tr=document.createElement('tr');
+  for(const v of [x.reservation_id,x.lot_name||x.lot_id,x.space_id,new Date(x.start_time).toLocaleString(),new Date(x.end_time).toLocaleString(),'₹'+x.total_amount,x.status]){
+   const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+  }
+  const td=document.createElement('td');
+  if(x.qr_code){const img=document.createElement('img');img.src=x.qr_code;img.width=70;img.alt='Reservation QR';td.appendChild(img);}
+  const a=document.createElement('a');a.href='/api/payments/receipt/'+x.reservation_id;a.textContent='Receipt PDF';a.target='_blank';a.onclick=async e=>{e.preventDefault();const rr=await fetch(a.href,{headers:{Authorization:'Bearer '+token}});if(!rr.ok)return alert('Could not download receipt');const blob=await rr.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='receipt-'+x.reservation_id+'.pdf';link.click();URL.revokeObjectURL(url);};td.appendChild(a);tr.appendChild(td);tbody.appendChild(tr);
+ });
+}
+load();
+</script></body></html>
