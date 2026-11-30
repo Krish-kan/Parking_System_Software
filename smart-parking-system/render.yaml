@@ -4,13 +4,16 @@ services:
     runtime: node
     plan: free
     rootDir: smart-parking-system
-    buildCommand: npm ci
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
       - key: AUTO_INIT_DB
+        value: "true"
+      - key: DB_SSL
         value: "true"
       - key: JWT_SECRET
         generateValue: true

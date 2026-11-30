@@ -14,14 +14,15 @@ router.get('/', async (req, res) => {
     const city = String(req.query.city || '').trim();
     const params = city ? [city] : [];
     const filter = city ? 'WHERE l.city ILIKE $1' : '';
-    const r = await db.query(
-      'SELECT l.*, COUNT(s.space_id) FILTER (WHERE s.status=\\'active\\')::int AS active_spaces, ' +
-      'COUNT(s.space_id) FILTER (WHERE s.status=\\'active\\' AND NOT EXISTS (' +
-      'SELECT 1 FROM reservations b WHERE b.space_id=s.space_id AND b.status IN (\\'pending\\',\\'confirmed\\') ' +
-      'AND b.start_time < NOW() + INTERVAL \\'365 days\\' AND b.end_time > NOW()))::int AS currently_available ' +
-      'FROM parking_lots l LEFT JOIN parking_spaces s ON s.lot_id=l.lot_id ' + filter + ' GROUP BY l.lot_id ORDER BY l.lot_id',
-      params
-    );
+    const sql = "SELECT l.*, " +
+      "COUNT(s.space_id) FILTER (WHERE s.status='active')::int AS active_spaces, " +
+      "COUNT(s.space_id) FILTER (WHERE s.status='active' AND NOT EXISTS (" +
+      "SELECT 1 FROM reservations b WHERE b.space_id=s.space_id " +
+      "AND b.status IN ('pending','confirmed') AND b.start_time <= NOW() AND b.end_time > NOW()" +
+      "))::int AS currently_available " +
+      "FROM parking_lots l LEFT JOIN parking_spaces s ON s.lot_id=l.lot_id " +
+      filter + " GROUP BY l.lot_id ORDER BY l.lot_id";
+    const r = await db.query(sql, params);
     res.json(r.rows);
   } catch (err) {
     console.error('[lots/list]', err.message);
@@ -72,9 +73,10 @@ router.put('/:id', auth(['admin','owner']), async (req, res) => {
 router.get('/:lotId/spaces', async (req, res) => {
   try {
     const r = await db.query(
-      'SELECT s.*, NOT EXISTS (SELECT 1 FROM reservations b WHERE b.space_id=s.space_id ' +
-      'AND b.status IN (\\'pending\\',\\'confirmed\\') AND b.start_time <= NOW() AND b.end_time > NOW()) AS currently_free ' +
-      'FROM parking_spaces s WHERE s.lot_id=$1 ORDER BY s.space_id', [req.params.lotId]
+      "SELECT s.*, NOT EXISTS (SELECT 1 FROM reservations b WHERE b.space_id=s.space_id " +
+      "AND b.status IN ('pending','confirmed') AND b.start_time <= NOW() AND b.end_time > NOW()) AS currently_free " +
+      "FROM parking_spaces s WHERE s.lot_id=$1 ORDER BY s.space_id",
+      [req.params.lotId]
     );
     res.json(r.rows);
   } catch { res.status(500).json({ error: 'Unable to load parking spaces' }); }
